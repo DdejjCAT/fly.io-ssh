@@ -1,0 +1,21 @@
+app = "pasarguard-node"
+primary_region = "fra" # Франкфурт
+
+[build]
+  image = "docker.io/pasarguard/node:latest"
+
+# Fly.io не позволяет монтировать volumes так же гибко, как Docker
+# И требует указания порта для HTTP/TCP
+[[services]]
+  protocol = "tcp"
+  internal_port = 62050
+  
+  [[services.ports]]
+    port = 62050
+    handlers = ["tls"] # Или оставьте пустым, если TLS внутри контейнера
+
+# Важно: Fly.io перезагружает контейнеры. 
+# Данные в /var/lib/pg-node будут теряться без Volume.
+[mounts]
+  source = "pg_data"
+  destination = "/var/lib/pg-node"
